@@ -17,9 +17,13 @@ import EditPost from "./pages/EditPost";
 import MyPosts from "./pages/MyPosts";
 import ViewPost from "./pages/ViewPost";
 import PublicPostView from "./pages/PublicPostView";
+import { useSelector } from "react-redux";
+import { Navigate } from "react-router-dom";
 import "./App.css";
 
 function App() {
+  const { isAuthenticated } = useSelector((state) => state.auth);
+
   return (
     <Router>
       <AuthProvider>
@@ -27,7 +31,7 @@ function App() {
 
         <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/login" element={<Login />} />
+        <Route path="/login" element={ isAuthenticated ? <Navigate to="/" replace /> : <Login />} />
         <Route path="/signup-reader" element={<SignupReader />} />
         <Route path="/signup-author" element={<SignupAuthor />} />
         <Route

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Layout, Button, Dropdown, Avatar, Space, Drawer, message } from "antd";
 import {
   EditOutlined,
@@ -19,6 +19,7 @@ const Navbar = () => {
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [mobileMenuVisible, setMobileMenuVisible] = useState(false);
+  const [blockRoute, setBlockRoute] = useState(false);
 
   const { isAuthenticated, user, userRole } = useSelector(
     (state) => state.auth
@@ -26,11 +27,35 @@ const Navbar = () => {
 
   const handleLogout = () => {
     dispatch(logout());
-    message.success('Logged out successfully!');
-    navigate("/login");
+    message.success("Logged out successfully!");
+    navigate("/login", { replace: true });
     setMobileMenuVisible(false);
   };
-// Role-based navigation items
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      setBlockRoute(false);
+    } else {
+      setBlockRoute(true);
+    }
+  }, [isAuthenticated, blockRoute]);
+
+  useEffect(() => {
+    if (!blockRoute) return;
+
+    const addDummyState = () => {
+      window.history.pushState(null, "", window.location.href);
+    };
+
+    addDummyState();
+
+    window.addEventListener("popstate", addDummyState);
+
+    return () => {
+      window.removeEventListener("popstate", addDummyState);
+    };
+  }, [blockRoute]);
+
   const getNavigationItems = () => {
     const items = [];
 
@@ -161,13 +186,13 @@ const Navbar = () => {
                 menu={{
                   items: [
                     {
-                      key: '1',
-                      label: 'Join as Reader',
+                      key: "1",
+                      label: "Join as Reader",
                       onClick: () => navigate("/signup-reader"),
                     },
                     {
-                      key: '2',
-                      label: 'Join as Author',
+                      key: "2",
+                      label: "Join as Author",
                       onClick: () => navigate("/signup-author"),
                     },
                   ],

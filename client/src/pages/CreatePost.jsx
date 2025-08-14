@@ -22,6 +22,9 @@ const CreatePost = () => {
   const loading = useSelector(selectPostsLoading);
 
   const handleSubmit = async (values, isDraft = false) => {
+    // Guard: prevent duplicate submissions while a request is in-flight
+    if (publishLoading || draftLoading) return;
+    
     if (!content.trim()) {
       toast.error('Please add content to your post');
       return;
@@ -253,7 +256,7 @@ const CreatePost = () => {
                 {publishLoading ? 'Publishing...' : 'Publish Post'}
               </Button>
               <Button 
-                htmlType="submit" 
+                type="default"
                 loading={draftLoading}
                 disabled={publishLoading}
                 size="large"

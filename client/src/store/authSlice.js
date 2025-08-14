@@ -84,11 +84,13 @@ export const initializeAuth = createAsyncThunk(
       return {
         user: userData,
         role: userRole,
-        token: token
+        token: token,
       };
     } catch (error) {
       localStorage.removeItem("token");
-      return rejectWithValue(error.response?.data?.error || "Authentication failed");
+      return rejectWithValue(
+        error.response?.data?.error || "Authentication failed"
+      );
     }
   }
 );
@@ -118,7 +120,7 @@ const authSlice = createSlice({
   initialState: {
     user: null,
     token: localStorage.getItem("token"),
-    userRole: 'reader', // 'reader', 'author', 'admin'
+    userRole: "reader", // 'reader', 'author', 'admin'
     isLoading: false,
     error: null,
     isAuthenticated: !!localStorage.getItem("token"),
@@ -129,9 +131,9 @@ const authSlice = createSlice({
       localStorage.removeItem("token");
       state.user = null;
       state.token = null;
-      state.userRole = 'reader';
+      state.userRole = "reader";
       state.isAuthenticated = false;
-      state.isInitialized = false;
+      state.isInitialized = true;
       state.error = null;
     },
     setUser: (state, action) => {
@@ -167,7 +169,7 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.user = null;
         state.token = null;
-        state.userRole = 'reader';
+        state.userRole = "reader";
         state.isAuthenticated = false;
         state.isInitialized = true;
         state.error = action.payload;
@@ -200,7 +202,7 @@ const authSlice = createSlice({
         state.isLoading = false;
         state.error = action.payload;
       })
-      
+
       // Update profile
       .addCase(updateUserProfile.pending, (state) => {
         state.isLoading = true;
@@ -218,5 +220,6 @@ const authSlice = createSlice({
   },
 });
 
-export const { logout, clearError, setUser, setUserRole, setInitialized } = authSlice.actions;
+export const { logout, clearError, setUser, setUserRole, setInitialized } =
+  authSlice.actions;
 export default authSlice.reducer;

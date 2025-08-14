@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { Card, Typography, Tag, Space, Avatar, Button, message } from 'antd';
+import { Card, Typography, Tag, Space, Avatar, Button } from 'antd';
 import { 
   ArrowLeftOutlined, 
   EyeOutlined, 
@@ -19,6 +19,7 @@ import {
 } from '../store/postsSlice';
 import Comments from '../components/Comments';
 import '../styles/ViewPost.css';
+import toast from 'react-hot-toast';
 
 const { Title, Text } = Typography;
 
@@ -44,20 +45,35 @@ const PublicPostView = () => {
 
   const handleLike = async () => {
     if (!isAuthenticated) {
-      message.warning('Please log in to like this post');
+      toast.error('Please log in to like this post');
       return;
     }
 
+    console.log('Post object keys:', Object.keys(post));
+    console.log('Current like state before (user_liked):', post.user_liked);
+    console.log('Current like state before (userLiked):', post.userLiked);
+    console.log('Current like count before:', post.like_count);
+
     try {
       const result = await dispatch(togglePostLike({ postId: post.post_id, likeType: 'like' })).unwrap();
+      console.log('Like result:', result);
+      
       // Show success message based on like/unlike action
-      if (result.liked) {
-        message.success('Post liked!');
+      if (result.liked || result.userLiked) {
+        toast.success('❤️ You liked this post!');
       } else {
-        message.success('Post unliked!');
+        toast('💔 You unliked this post', {
+          icon: '💔',
+          style: {
+            borderRadius: '10px',
+            background: '#333',
+            color: '#fff',
+          }
+        });
       }
     } catch (error) {
-      message.error('Failed to like post');
+      console.error('Like error:', error);
+      toast.error('Failed to like post. Please try again.');
     }
   };
 
@@ -106,7 +122,7 @@ const PublicPostView = () => {
             <Title level={1} className="view-post-title">
               {post.title}
             </Title>
-            <Space size="large" className="view-post-stats">
+            <Space size="medium" className="view-post-stats" wrap>
               <Text type="secondary" className="view-post-stats">
                 <EyeOutlined /> {post.views || 0} views
               </Text>
@@ -115,16 +131,32 @@ const PublicPostView = () => {
               </Text>
               <Button
                 type="text"
-                icon={post.user_liked ? <HeartFilled /> : <HeartOutlined />}
+                icon={(post.user_liked || post.userLiked) ? <HeartFilled style={{ color: '#ff4d4f' }} /> : <HeartOutlined />}
                 onClick={handleLike}
                 loading={loading.likeLoading}
                 style={{
-                  color: post.user_liked ? '#ff4d4f' : '#6b6b6b',
-                  padding: 0,
-                  height: 'auto'
+                  color: (post.user_liked || post.userLiked) ? '#ff4d4f' : '#6b6b6b',
+                  padding: '4px 8px',
+                  height: 'auto',
+                  fontSize: '14px',
+                  transition: 'all 0.2s ease',
+                  borderRadius: '6px',
+                  backgroundColor: (post.user_liked || post.userLiked) ? 'rgba(255, 77, 79, 0.1)' : 'transparent'
+                }}
+                onMouseEnter={(e) => {
+                  if (!(post.user_liked || post.userLiked)) {
+                    e.currentTarget.style.color = '#ff4d4f';
+                    e.currentTarget.style.backgroundColor = 'rgba(255, 77, 79, 0.1)';
+                  }
+                }}
+                onMouseLeave={(e) => {
+                  if (!(post.user_liked || post.userLiked)) {
+                    e.currentTarget.style.color = '#6b6b6b';
+                    e.currentTarget.style.backgroundColor = 'transparent';
+                  }
                 }}
               >
-                {post.like_count || 0} likes
+                {post.like_count || 0} {(post.like_count || 0) === 1 ? 'like' : 'likes'}
               </Button>
             </Space>
           </div>

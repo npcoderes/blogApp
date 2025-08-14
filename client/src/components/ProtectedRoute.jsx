@@ -1,15 +1,17 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { Spin, message } from "antd";
+import { useLayoutEffect } from "react";
 
 const ProtectedRoute = ({ children, requiredRole = "reader" }) => {
-  const { isAuthenticated, token, user, userRole, isInitialized, isLoading } = useSelector(
-    (state) => state.auth
-  );
+  const { isAuthenticated, token, user, userRole, isInitialized, isLoading } =
+    useSelector((state) => state.auth);
   const location = useLocation();
 
-  // Show loading while auth is being initialized
+  console.log("step 1");
+
   if (!isInitialized || isLoading) {
+    console.log("step 1.1");
     return (
       <div
         style={{
@@ -24,10 +26,15 @@ const ProtectedRoute = ({ children, requiredRole = "reader" }) => {
     );
   }
 
+  console.log("step 2");
+
   // Redirect to login if not authenticated
   if (!isAuthenticated || !token || userRole === "invalid") {
+    console.log("step 2.1");
     return <Navigate to="/login" state={{ from: location }} replace />;
   }
+
+  console.log("step 3");
 
   // Check role permissions
   const hasRequiredRole = () => {
@@ -44,6 +51,8 @@ const ProtectedRoute = ({ children, requiredRole = "reader" }) => {
         return true;
     }
   };
+
+  console.log("step 4");
 
   if (!hasRequiredRole()) {
     message.warning(`Access denied. ${requiredRole} role required.`);
